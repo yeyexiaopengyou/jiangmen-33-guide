@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1512">
+<meta name="format-detection" content="telephone=no">
+<title>三十三墟街 · 夜间漫步讲解</title>
+<style>
+  :root{
+    --bg:#1c1512; --bg2:#261c17; --card:#2d221c; --card2:#352820;
+    --ink:#f4e8d6; --muted:#bda88f; --dim:#8d7a67;
+    --amber:#e3b273; --amber2:#f0cd9a; --rose:#c98a78; --line:rgba(227,178,115,.18);
+    --ok:#9fbf8f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(227,178,115,.16), transparent 60%),
+      radial-gradient(80% 40% at 100% 30%, rgba(201,138,120,.10), transparent 60%),
+      linear-gradient(180deg,#221914 0%, var(--bg) 40%, #17110e 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    min-height:100vh;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px}
+  .serif{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif}
+
+  /* 顶部 */
+  header{position:relative;padding:calc(26px + env(safe-area-inset-top)) 0 8px;overflow:hidden}
+  .eyebrow{font-size:12px;letter-spacing:.32em;color:var(--amber);opacity:.9}
+  h1{margin:8px 0 6px;font-size:30px;font-weight:600;letter-spacing:.06em;line-height:1.25}
+  h1 small{display:block;font-size:14px;letter-spacing:.22em;color:var(--muted);font-weight:400;margin-top:6px}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.7;margin:6px 0 0}
+  /* 骑楼剪影 */
+  .arcade{height:54px;margin-top:14px;position:relative;opacity:.85}
+  .arcade svg{width:100%;height:100%;display:block}
+
+  /* 主卡片 */
+  .hero{
+    margin-top:6px;border-radius:22px;padding:18px 18px 16px;
+    background:linear-gradient(160deg, rgba(227,178,115,.14), rgba(45,34,28,.92) 45%), var(--card);
+    border:1px solid var(--line);
+    box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .label{font-size:12px;letter-spacing:.2em;color:var(--amber)}
+  .pill{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.on{color:#1c1512;background:var(--amber);border-color:var(--amber)}
+  .pill.live{color:var(--ok);border-color:rgba(159,191,143,.4)}
+  .cur-name{margin:10px 0 2px;font-size:24px;font-weight:600;letter-spacing:.04em}
+  .cur-meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+  .dist{font-size:28px;color:var(--amber2);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .dist small{font-size:13px;color:var(--muted);font-weight:400;margin-left:2px}
+  .cur-text{margin:12px 0 0;font-size:15px;line-height:1.8;color:#ecdfcc;min-height:1em}
+  .approx{display:inline-block;font-size:10.5px;color:var(--dim);border:1px solid rgba(141,122,103,.45);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle;letter-spacing:.05em}
+
+  .actions{display:flex;gap:10px;margin-top:16px}
+  button{font:inherit;border:0;cursor:pointer}
+  .btn{
+    flex:1;min-height:48px;border-radius:14px;font-size:16px;font-weight:600;letter-spacing:.08em;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{background:linear-gradient(180deg,#f0cd9a,#d9a463);color:#2a1c12;box-shadow:0 8px 22px rgba(217,164,99,.28)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost[disabled]{opacity:.45}
+
+  .status{
+    margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted);
+    padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.04)
+  }
+  .status.warn{color:#f1c9a0;border-color:rgba(227,178,115,.35)}
+  .status.err{color:#f0b3a6;border-color:rgba(201,138,120,.45)}
+
+  /* 进度 */
+  .progress{display:flex;align-items:center;gap:10px;margin:20px 2px 10px}
+  .progress .bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+  .progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--amber));transition:width .4s}
+  .progress span{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  .sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px}
+  .sec-title h2{margin:0;font-size:17px;font-weight:600;letter-spacing:.1em}
+  .sec-title span{font-size:12px;color:var(--dim)}
+
+  /* 路线 */
+  ol.route{list-style:none;margin:0;padding:0;position:relative}
+  ol.route::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;width:1px;background:linear-gradient(180deg,var(--amber),rgba(227,178,115,.15))}
+  .stop{
+    position:relative;display:flex;gap:12px;padding:12px 12px 12px 0;margin-bottom:10px;border-radius:18px;
+    background:rgba(45,34,28,.72);border:1px solid rgba(255,255,255,.04);transition:border-color .25s, background .25s;
+  }
+  .stop.current{border-color:rgba(227,178,115,.65);background:linear-gradient(160deg, rgba(227,178,115,.16), rgba(45,34,28,.85));box-shadow:0 0 0 1px rgba(227,178,115,.12), 0 10px 26px rgba(0,0,0,.28)}
+  .stop.next{border-color:rgba(201,138,120,.35)}
+  .num{
+    flex:0 0 38px;display:flex;justify-content:center;
+  }
+  .num b{
+    width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;background:#3a2b23;color:var(--amber2);border:1px solid var(--line);position:relative;z-index:1;
+  }
+  .stop.done .num b{background:var(--amber);color:#2a1c12;border-color:var(--amber)}
+  .stop.current .num b{box-shadow:0 0 0 4px rgba(227,178,115,.22)}
+  .body{flex:1;min-width:0}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .name{font-size:16px;font-weight:600;letter-spacing:.03em;line-height:1.4}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+  .tag{font-size:10.5px;padding:1px 7px;border-radius:999px;color:var(--dim);border:1px solid rgba(141,122,103,.4)}
+  .tag.done{color:var(--ok);border-color:rgba(159,191,143,.4)}
+  .tag.cur{color:#2a1c12;background:var(--amber);border-color:var(--amber)}
+  .tag.next{color:var(--rose);border-color:rgba(201,138,120,.5)}
+  .d{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+  .text{margin:7px 0 0;font-size:13.5px;line-height:1.75;color:#d9cbb8}
+  .play{
+    margin-top:9px;min-height:36px;padding:0 14px;border-radius:10px;font-size:13px;letter-spacing:.06em;
+    background:rgba(227,178,115,.10);color:var(--amber2);border:1px solid var(--line);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .play.speaking{background:var(--amber);color:#2a1c12}
+  .ico{width:14px;height:14px;display:inline-block;vertical-align:-2px}
+
+  footer{margin:22px 2px 0;color:var(--dim);font-size:11.5px;line-height:1.8}
+  footer b{color:var(--muted);font-weight:500}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:rgba(36,27,22,.96);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;z-index:9
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">JIANGMEN · 夜游</div>
+    <h1 class="serif">三十三墟街<small>两个人的夜间漫步讲解</small></h1>
+    <p class="sub">从胜利桥边的中华酒店出发，穿过骑楼与墟顶，走到江边里的喜茶创始店。走近一个点，它会轻轻开口讲给你听。</p>
+    <div class="arcade" aria-hidden="true">
+      <svg viewBox="0 0 400 54" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e3b273" stop-opacity=".55"/><stop offset="1" stop-color="#e3b273" stop-opacity=".05"/></linearGradient>
+        </defs>
+        <path d="M0 14 H400" stroke="url(#g)" stroke-width="1.2" fill="none"/>
+        <g fill="none" stroke="#e3b273" stroke-opacity=".38" stroke-width="1.2">
+          <path d="M8 54 V30 Q24 12 40 30 V54"/><path d="M52 54 V30 Q68 12 84 30 V54"/>
+          <path d="M96 54 V30 Q112 12 128 30 V54"/><path d="M140 54 V30 Q156 12 172 30 V54"/>
+          <path d="M184 54 V30 Q200 12 216 30 V54"/><path d="M228 54 V30 Q244 12 260 30 V54"/>
+          <path d="M272 54 V30 Q288 12 304 30 V54"/><path d="M316 54 V30 Q332 12 348 30 V54"/>
+          <path d="M360 54 V30 Q376 12 392 30 V54"/>
+        </g>
+        <g fill="#f0cd9a" fill-opacity=".75">
+          <circle cx="24" cy="24" r="1.8"/><circle cx="112" cy="24" r="1.8"/><circle cx="200" cy="24" r="1.8"/><circle cx="288" cy="24" r="1.8"/><circle cx="376" cy="24" r="1.8"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div class="hero-top">
+      <div class="label" id="curLabel">当前最近的点</div>
+      <div class="pill" id="locPill">定位未开启</div>
+    </div>
+    <div class="cur-name serif" id="curName">还没开始</div>
+    <div class="cur-meta">
+      <span class="dist" id="curDist">—<small></small></span>
+      <span id="curHint">点「开始导览」后显示距离</span>
+    </div>
+    <p class="cur-text" id="curText">戴上耳机或开着外放，牵着手慢慢走就好。</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="startBtn">开始导览</button>
+      <button class="btn btn-ghost" id="replayBtn" disabled>播放当前讲解</button>
+    </div>
+    <div class="status" id="status">开始前不会读取位置。靠近打卡点约 120 米内会自动讲解；也可以随时手动点下面每一站的「播放讲解」。</div>
+  </section>
+
+  <div class="progress"><span id="progText">已讲解 0 / 9</span><div class="bar"><i id="progBar"></i></div></div>
+
+  <div class="sec-title"><h2 class="serif">今晚路线</h2><span>按顺序 · 共 9 站</span></div>
+  <ol class="route" id="route"></ol>
+
+  <footer>
+    <b>小提示：</b>标有「大致位置」的点，坐标取的是所在街道或街区的代表位置，可能和实际门口相差几十米，以现场招牌为准。<br>
+    自动讲解需要浏览器定位权限，并且页面要通过 HTTPS 打开；如果定位不可用，手动播放仍然可以用。<br>
+    坐标来自 OpenStreetMap 与 Wikimedia Commons（WGS84），与手机定位坐标系一致。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===== 打卡点（WGS84）=====
+  var SPOTS = [
+    { name: "中华酒店", lat: 22.575950, lng: 113.083310, approx: false,
+      text: "这是《狂飙》里很经典的取景地，剧里很多重要戏份在这里拍的，现在还保留着老派的样子。" },
+    { name: "收获书店（新华路店）", lat: 22.579471, lng: 113.084465, approx: true,
+      text: "老城区里的一家文艺书店，装修有味道，适合随便翻翻书、拍拍照。" },
+    { name: "狂飙徐记面馆拍摄点", lat: 22.580319, lng: 113.086293, approx: true,
+      text: "《狂飙》里徐江常去的那家面馆取景地，虽然不一定真的是同一家店，但很多人都来这里打卡。" },
+    { name: "墟顶历史文化街区", lat: 22.581039, lng: 113.085792, approx: true,
+      text: "和长堤连在一起的老街区，保留了不少骑楼和老建筑，晚上灯光比较好看。" },
+    { name: "越南咖啡（叁十三墟街店）", lat: 22.580954, lng: 113.085792, approx: false,
+      text: "在三十三墟街里的一家越南风咖啡店，可以坐下来喝杯咖啡歇一歇，氛围比较轻松。" },
+    { name: "长堤历史文化街区", lat: 22.579445, lng: 113.086559, approx: true,
+      text: "江门最有名的骑楼老街之一，沿着江边走，晚上灯光很漂亮，也是《狂飙》的重要取景地。" },
+    { name: "启明里", lat: 22.585004, lng: 113.087842, approx: true,
+      text: "百年侨屋改造的文艺街区，很多老房子被改成了咖啡馆、小店，很适合慢慢逛、拍照。" },
+    { name: "潮人·熊一文创空间", lat: 22.585004, lng: 113.087842, approx: true,
+      text: "一家文创小店，有一些本地设计的小东西，可以进去看看。" },
+    { name: "喜茶（江边里创始店）", lat: 22.588207, lng: 113.089283, approx: false,
+      text: "喜茶的第一家店，就在江边，喝完可以收尾。" }
+  ];
+
+  var RADIUS = 120;      // 进入半径（米）
+  var EXIT_RADIUS = 160; // 离开半径（米），留一点余量，避免定位漂移导致反复触发
+
+  var state = {
+    started: false,
+    watchId: null,
+    pos: null,          // {lat, lng, acc}
+    inside: SPOTS.map(function () { return false; }),
+    played: SPOTS.map(function () { return false; }),
+    queue: [],
+    speakingIdx: -1,
+    manualIdx: -1,
+    focusIdx: -1,       // 当前展示的点
+    nextIdx: 0
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var routeEl = $("route"), statusEl = $("status");
+
+  // ===== 工具 =====
+  function distM(aLat, aLng, bLat, bLng) {
+    var R = 6371000, toRad = Math.PI / 180;
+    var dLat = (bLat - aLat) * toRad, dLng = (bLng - aLng) * toRad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(aLat * toRad) * Math.cos(bLat * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function fmtDist(m) {
+    if (m == null || isNaN(m)) return "—";
+    if (m < 1000) return Math.round(m) + " 米";
+    return (m / 1000).toFixed(m < 10000 ? 2 : 1) + " 公里";
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+  function setPill(text, cls) { var p = $("locPill"); p.textContent = text; p.className = "pill" + (cls ? " " + cls : ""); }
+
+  var SPEAKER = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+  // ===== 渲染路线 =====
+  function renderRoute() {
+    routeEl.innerHTML = SPOTS.map(function (s, i) {
+      return '<li class="stop" id="stop' + i + '">' +
+        '<div class="num"><b>' + (i + 1) + '</b></div>' +
+        '<div class="body">' +
+          '<div class="row"><div class="name">' + esc(s.name) + (s.approx ? '<span class="approx">大致位置</span>' : '') + '</div>' +
+          '<div class="d" id="d' + i + '"></div></div>' +
+          '<div class="tags" id="tags' + i + '"></div>' +
+          '<p class="text">' + esc(s.text) + '</p>' +
+          '<button class="play" data-i="' + i + '">' + SPEAKER + '<span>播放讲解</span></button>' +
+        '</div></li>';
+    }).join("");
+    Array.prototype.forEach.call(routeEl.querySelectorAll(".play"), function (btn) {
+      btn.addEventListener("click", function () { manualPlay(parseInt(btn.getAttribute("data-i"), 10)); });
+    });
+  }
+
+  function distances() {
+    if (!state.pos) return null;
+    return SPOTS.map(function (s) { return distM(state.pos.lat, state.pos.lng, s.lat, s.lng); });
+  }
+
+  function refreshUI() {
+    var ds = distances();
+    var nearest = -1;
+    if (ds) { nearest = 0; for (var k = 1; k < ds.length; k++) if (ds[k] < ds[nearest]) nearest = k; }
+
+    // 下一站：按顺序第一个还没讲解的
+    var next = -1;
+    for (var n = 0; n < SPOTS.length; n++) if (!state.played[n]) { next = n; break; }
+    state.nextIdx = next;
+
+    // 当前展示：正在播的 > 范围内最近的 > 全局最近的
+    var focus = -1, label = "当前最近的点";
+    if (state.speakingIdx >= 0) { focus = state.speakingIdx; label = "正在讲解"; }
+    else {
+      var inBest = -1;
+      if (ds) for (var j = 0; j < ds.length; j++) if (state.inside[j] && (inBest < 0 || ds[j] < ds[inBest])) inBest = j;
+      if (inBest >= 0) { focus = inBest; label = "你现在在这里附近"; }
+      else if (nearest >= 0) { focus = nearest; label = "当前最近的点"; }
+    }
+    state.focusIdx = focus;
+
+    if (focus >= 0) {
+      var s = SPOTS[focus];
+      $("curLabel").textContent = label;
+      $("curName").innerHTML = esc(s.name) + (s.approx ? '<span class="approx">大致位置</span>' : '');
+      $("curDist").innerHTML = ds ? esc(fmtDist(ds[focus])).replace(/(米|公里)/, "<small>$1</small>") : "—";
+      $("curHint").textContent = "第 " + (focus + 1) + " 站" + (state.inside[focus] ? " · 已进入讲解范围" : "");
+      $("curText").textContent = s.text;
+      $("replayBtn").disabled = false;
+    } else {
+      $("replayBtn").disabled = true;
+    }
+
+    SPOTS.forEach(function (sp, i) {
+      var li = $("stop" + i);
+      li.className = "stop" + (state.played[i] ? " done" : "") + (i === focus ? " current" : "") + (i === next && i !== focus ? " next" : "");
+      $("d" + i).textContent = ds ? fmtDist(ds[i]) : "";
+      var tags = [];
+      if (i === focus) tags.push('<span class="tag cur">当前</span>');
+      if (state.played[i]) tags.push('<span class="tag done">已讲解</span>');
+      if (i === next) tags.push('<span class="tag next">下一站</span>');
+      if (state.inside[i] && i !== focus) tags.push('<span class="tag">在附近</span>');
+      $("tags" + i).innerHTML = tags.join("");
+      var pb = li.querySelector(".play");
+      pb.classList.toggle("speaking", state.speakingIdx === i);
+      pb.querySelector("span").textContent = state.speakingIdx === i ? "正在播放…" : (state.played[i] ? "再听一遍" : "播放讲解");
+      li.querySelector(".num b").textContent = state.played[i] ? "✓" : String(i + 1);
+    });
+
+    var cnt = state.played.filter(Boolean).length;
+    $("progText").textContent = "已讲解 " + cnt + " / " + SPOTS.length;
+    $("progBar").style.width = (cnt / SPOTS.length * 100) + "%";
+  }
+
+  // ===== 语音 =====
+  var synth = window.speechSynthesis || null;
+  var zhVoice = null;
+  function pickVoice() {
+    if (!synth) return;
+    var vs = synth.getVoices() || [];
+    zhVoice = vs.filter(function (v) { return /^zh[-_]CN/i.test(v.lang); })[0] ||
+              vs.filter(function (v) { return /^zh/i.test(v.lang) || /Chinese|中文|普通话/i.test(v.name); })[0] || null;
+  }
+  if (synth) { pickVoice(); if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", pickVoice); else synth.onvoiceschanged = pickVoice; }
+
+  function unlockSpeech() {
+    // 移动端需要在用户点击时先调用一次，之后自动播放才有声音
+    if (!synth) return;
+    try {
+      var u = new SpeechSynthesisUtterance("导览已开始。");
+      u.lang = "zh-CN"; u.rate = 1; if (zhVoice) { try { u.voice = zhVoice; } catch (e) {} }
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function speak(i, manual) {
+    if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
+      state.played[i] = true;
+      toast("这个浏览器不支持语音朗读，可以直接看文字讲解。");
+      refreshUI();
+      return;
+    }
+    try { synth.cancel(); } catch (e) {}
+    state.queue = state.queue.filter(function (q) { return q !== i; });
+    var s = SPOTS[i];
+    var u = new SpeechSynthesisUtterance("第" + (i + 1) + "站，" + s.name + "。" + s.text);
+    u.lang = "zh-CN"; u.rate = 0.95; u.pitch = 1;
+    if (zhVoice) { try { u.voice = zhVoice; } catch (e) {} }
+    state.speakingIdx = i;
+    var finished = false;
+    var done = function () {
+      if (finished) return; finished = true;
+      if (state.speakingIdx === i) state.speakingIdx = -1;
+      refreshUI();
+      playNextInQueue();
+    };
+    u.onend = done;
+    u.onerror = function () { done(); };
+    state.played[i] = true;
+    try { synth.speak(u); } catch (e) { done(); }
+    refreshUI();
+  }
+
+  function playNextInQueue() {
+    if (state.speakingIdx >= 0) return;
+    while (state.queue.length) {
+      var i = state.queue.shift();
+      if (state.inside[i]) { speak(i, false); return; }
+    }
+  }
+
+  function manualPlay(i) {
+    state.queue = [];
+    speak(i, true);
+    var li = $("stop" + i); // 手动播放时把焦点给它
+  }
+
+  // ===== 定位 =====
+  function onPosition(p) {
+    state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+    setPill("定位中 · ±" + Math.round(p.coords.accuracy || 0) + "米", "live");
+    var ds = distances();
+    var entered = [];
+    SPOTS.forEach(function (s, i) {
+      var d = ds[i];
+      if (!state.inside[i] && d <= RADIUS) {
+        state.inside[i] = true;
+        entered.push(i);
+      } else if (state.inside[i] && d > EXIT_RADIUS) {
+        state.inside[i] = false; // 离开后再次进入可以重新自动讲解
+      }
+    });
+    if (entered.length) {
+      // 同时进入多个范围时，先讲最近的
+      entered.sort(function (a, b) { return ds[a] - ds[b]; });
+      entered.forEach(function (i) { if (state.queue.indexOf(i) < 0) state.queue.push(i); });
+      if (state.speakingIdx < 0) playNextInQueue();
+    }
+    if (state.pos.acc > 80) {
+      setStatus("定位精度大约 ±" + Math.round(state.pos.acc) + " 米，稍微有点飘。可以走到开阔处，或直接手动点播放。", "warn");
+    } else if (!statusEl.classList.contains("fixed")) {
+      setStatus("定位正常。走进打卡点约 " + RADIUS + " 米内会自动讲解；同一站离开后再回来，或手动点击，才会重播。");
+    }
+    refreshUI();
+  }
+
+  function onError(err) {
+    var msg;
+    if (err && err.code === 1) msg = "定位权限被拒绝了。可以在浏览器或系统设置里允许此页面使用位置，然后重新点「开始导览」。在那之前，下面每一站都可以手动点「播放讲解」。";
+    else if (err && err.code === 2) msg = "暂时获取不到位置（信号弱或定位服务关闭）。可以走到开阔处再试，或直接手动播放讲解。";
+    else if (err && err.code === 3) msg = "定位超时了。可以稍等一下，或直接手动播放讲解。";
+    else msg = "定位出现问题。下面每一站都可以手动点「播放讲解」。";
+    if (location.protocol === "file:" || !window.isSecureContext) msg += " 另外，当前不是 HTTPS 链接，手机浏览器可能因此禁止定位，建议改用 HTTPS 链接打开。";
+    setPill("定位不可用");
+    setStatus(msg, "err");
+    refreshUI();
+  }
+
+  function startLocate() {
+    if (!window.isSecureContext && location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      setPill("非安全连接");
+      setStatus("当前页面不是通过 HTTPS 打开的，手机浏览器通常会禁止定位。请用 https:// 开头的链接打开本页。现在仍然可以手动点每一站的「播放讲解」。", "err");
+      return;
+    }
+    if (!("geolocation" in navigator)) {
+      setPill("不支持定位");
+      setStatus("这个浏览器不支持定位。下面每一站都可以手动点「播放讲解」。", "err");
+      return;
+    }
+    if (state.watchId != null) { try { navigator.geolocation.clearWatch(state.watchId); } catch (e) {} }
+    setPill("正在定位…");
+    setStatus("正在获取位置，请允许浏览器使用定位。");
+    try {
+      state.watchId = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+    } catch (e) {
+      onError({ code: 2 });
+    }
+  }
+
+  $("startBtn").addEventListener("click", function () {
+    unlockSpeech();
+    if (!state.started) { state.started = true; this.textContent = "重新定位"; }
+    startLocate();
+  });
+  $("replayBtn").addEventListener("click", function () {
+    if (state.focusIdx >= 0) manualPlay(state.focusIdx);
+  });
+
+  // 打开时先检查环境，但不主动请求定位
+  if (!synth) setStatus("这个浏览器不支持语音朗读，讲解会以文字显示。", "warn");
+  if (location.protocol === "file:") {
+    setStatus("你现在是直接打开本地文件。部分手机浏览器这样打开时不允许定位；如果点「开始导览」后定位不可用，请改用 HTTPS 链接打开。每一站都可以手动点「播放讲解」。", "warn");
+  } else if (!window.isSecureContext) {
+    setStatus("当前页面不是通过 HTTPS 打开的，手机浏览器通常会禁止定位。请用 https:// 开头的链接打开本页。每一站都可以手动点「播放讲解」。", "warn");
+  }
+
+  renderRoute();
+  refreshUI();
+
+  // 方便调试/自检
+  window.__guide = { SPOTS: SPOTS, state: state, onPosition: onPosition, RADIUS: RADIUS, EXIT_RADIUS: EXIT_RADIUS, distM: distM };
+})();
+</script>
+</body>
+</html>
